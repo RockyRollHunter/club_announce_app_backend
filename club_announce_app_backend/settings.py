@@ -25,8 +25,28 @@ SECRET_KEY = 'django-insecure-vg^_n&if*f6-126)od^1he*e-=!zk=+j_^zt-+=rr7@!-b()n%
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost',
+    '192.168.1.8',         # ← your PC IP
+    '0.0.0.0',             # ← allows all (for dev only)
+    '.local',              # ← optional, helps with mDNS
+]
 
+"""
+# Local development (your PC)
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+
+# Add your current local IP only when testing on phone
+ALLOWED_HOSTS.append('192.168.1.10')  # ← uncomment when needed
+
+# For online deployment (add your real domain later)
+# ALLOWED_HOSTS = ['your-app.onrender.com', 'your-domain.com', '*.onrender.com']
+
+# Best practice: use environment variable for production
+import os
+ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
+"""
 
 # Application definition
 
@@ -38,10 +58,12 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'corsheaders',
     'events',
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware', #need to be at the first line
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -122,3 +144,6 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# CORS — allow Flutter Web (dev)
+CORS_ALLOW_ALL_ORIGINS = True   # lock this down to specific origins before production

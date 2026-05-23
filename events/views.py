@@ -1,9 +1,13 @@
 from rest_framework import viewsets
-from .models import Event, Announcement
-from .serializers import EventSerializer, AnnouncementSerializer
+from .models import Club, Event, Announcement
+from .serializers import ClubSerializer, EventSerializer, AnnouncementSerializer
+
+class ClubViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Club.objects.all()
+    serializer_class = ClubSerializer
 
 class EventViewSet(viewsets.ModelViewSet):
-    queryset = Event.objects.all()
+    queryset = Event.objects.all().order_by('-start_time')
     serializer_class = EventSerializer
 
 class AnnouncementViewSet(viewsets.ModelViewSet):

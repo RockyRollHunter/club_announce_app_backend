@@ -17,13 +17,33 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from events.views import EventViewSet, AnnouncementViewSet  # Add this import
+from events.views import ClubViewSet, EventViewSet, AnnouncementViewSet
+from events.checkin_views import (
+    register_for_event,
+    check_in,
+    event_stats,
+    submit_event_feedback,
+)
+from events.canteen_views import (
+    meals_today,
+    meal_detail,
+    submit_meal_feedback,
+)
 
 router = DefaultRouter()
-router.register(r'api/events', EventViewSet)  # Add this
-router.register(r'api/announcements', AnnouncementViewSet)  # Add this
+router.register(r'clubs', ClubViewSet)
+router.register(r'events', EventViewSet)
+router.register(r'announcements', AnnouncementViewSet)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include(router.urls)),  # Add this
+    path('api/', include(router.urls)),
+    path('api/register/',                        register_for_event),
+    path('api/checkin/',                         check_in),
+    path('api/events/<int:event_id>/stats/',     event_stats),
+    path('api/events/<int:event_id>/feedback/',  submit_event_feedback),
+    path('api/meals/today/',                     meals_today),
+    path('api/meals/<int:meal_id>/',             meal_detail),
+    path('api/meals/feedback/',                  submit_meal_feedback),
 ]
+# no website for 127.0.0.1:8000 only 127.0.0.1:8000/admin/ or 127.0.0.1:8000/api/
