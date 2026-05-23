@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,25 +21,23 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-vg^_n&if*f6-126)od^1he*e-=!zk=+j_^zt-+=rr7@!-b()n%'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'your-local-dev-secret-key-here')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
 ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
-    '192.168.1.8',         # ← your PC IP
-    '0.0.0.0',             # ← allows all (for dev only)
-    '.local',              # ← optional, helps with mDNS
+    '.onrender.com',          # tất cả subdomain của Render
 ]
 
 """
 # Local development (your PC)
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+# ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
 # Add your current local IP only when testing on phone
-ALLOWED_HOSTS.append('192.168.1.10')  # ← uncomment when needed
+# ALLOWED_HOSTS.append('192.168.')  # ← uncomment when needed; missing some part of the IP address
 
 # For online deployment (add your real domain later)
 # ALLOWED_HOSTS = ['your-app.onrender.com', 'your-domain.com', '*.onrender.com']
@@ -65,6 +64,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware', #need to be at the first line
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # sau SecurityMiddleware
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -91,17 +91,6 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'club_announce_app_backend.wsgi.application'
-
-
-# Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
 
 
 # Password validation
@@ -134,16 +123,35 @@ USE_I18N = True
 
 USE_TZ = True
 
-
+# --- 7. STATIC FILES --- whitenoise phục vụ file tĩnh ---
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
-
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# CORS — allow Flutter Web (dev)
-CORS_ALLOW_ALL_ORIGINS = True   # lock this down to specific origins before production
+# --- 6. CORS --- cho phép Flutter frontend gọi API ---
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    # Sau khi deploy GitHub Pages, thêm URL vào đây:
+    # "https://yourusername.github.io",
+]
+
+# Tạm thời cho phép tất cả trong lúc test (xoá sau khi xong)
+# CORS_ALLOW_ALL_ORIGINS = True
+ 
+# --- 8. DATABASE --- SQLite cho prototype (giữ nguyên) ---
+# Database
+# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': os.path.join(BASE_DIR, 'db.sqlite3'),
+    }
+}
