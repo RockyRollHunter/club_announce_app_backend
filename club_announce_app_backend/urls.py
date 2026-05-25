@@ -22,7 +22,7 @@ from events.checkin_views import (
     register_for_event,
     check_in,
     event_stats,
-    get_event_feedback,
+    event_feedback,
     update_event_feedback_comment,
 )
 from events.canteen_views import (
