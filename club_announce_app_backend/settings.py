@@ -29,7 +29,7 @@ DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
-    'club-announcement-app-backend.onrender.com',          # tất cả subdomain của Render
+    '.onrender.com',          # tất cả subdomain của Render
 ]
 
 """
