@@ -52,7 +52,7 @@ class Registration(models.Model):
     is_checked_in  = models.BooleanField(default=False)
     registered_at  = models.DateTimeField(auto_now_add=True)
     # Optional — add for audit trail:
-    # checked_in_at = models.DateTimeField(null=True, blank=True)
+    checked_in_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         # Prevent a student registering for the same event twice
@@ -222,8 +222,8 @@ def check_in(request):
 
     # Toggle → True
     reg.is_checked_in    = True
-    # reg.checked_in_at    = timezone.now()   # optional timestamp field — add to model if desired
-    reg.save(update_fields=['is_checked_in']) # this already does the above correctly
+    reg.checked_in_at    = timezone.now()   # optional timestamp field — add to model if desired
+    reg.save(update_fields=['is_checked_in', 'checked_in_at']) # this already does the above correctly
 
     return JsonResponse({
         'success':    True,
