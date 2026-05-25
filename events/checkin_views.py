@@ -265,62 +265,50 @@ def event_stats(request, event_id: int):
 # ─── VIEW 4 — SUBMIT EVENT FEEDBACK ──────────────────────────────────────────
 
 @csrf_exempt
-@require_http_methods(['POST', 'OPTIONS'])
-def submit_event_feedback(request, event_id): # Ép nhận event_id từ URL
+@require_http_methods(['GET', 'POST', 'OPTIONS'])
+def event_feedback(request, event_id):
     if request.method == 'OPTIONS':
         return JsonResponse({}, status=200)
 
+    if request.method == 'GET':
+        student_id = request.GET.get('student_id', '').strip()
+        if not student_id:
+            return JsonResponse({'exists': False})
+        try:
+            fb = EventFeedback.objects.get(event_id=event_id, student_id=student_id)
+            return JsonResponse({
+                'exists': True,
+                'star_rating': fb.star_rating,
+                'comment': fb.comment,
+            })
+        except EventFeedback.DoesNotExist:
+            return JsonResponse({'exists': False})
+
+    # POST
     data        = _json_body(request)
     student_id  = str(data.get('student_id', '')).strip()
     star_rating = data.get('star_rating')
     comment     = str(data.get('comment', '')).strip()
 
     if not student_id or star_rating is None:
-        return JsonResponse(
-            {'success': False, 'message': 'student_id and star_rating are required'},
-            status=400,
-        )
-
+        return JsonResponse({'success': False, 'message': 'Thiếu thông tin'}, status=400)
     if not isinstance(star_rating, int) or not (1 <= star_rating <= 5):
-        return JsonResponse(
-            {'success': False, 'message': 'star_rating must be 1–5'},
-            status=400,
-        )
+        return JsonResponse({'success': False, 'message': 'star_rating phải từ 1–5'}, status=400)
 
     try:
         event = Event.objects.get(pk=event_id)
     except Event.DoesNotExist:
-        return JsonResponse({'success': False, 'message': 'Event not found'}, status=404) # Sửa thành 404
+        return JsonResponse({'success': False, 'message': 'Event not found'}, status=404)
+
+    if not Registration.objects.filter(event=event, student_id=student_id).exists():
+        return JsonResponse({'success': False, 'message': 'Bạn chưa đăng ký sự kiện này'}, status=403)
 
     if EventFeedback.objects.filter(event=event, student_id=student_id).exists():
-        return JsonResponse(
-            {'success': False, 'message': 'You have already submitted feedback for this event'},
-            status=409,
-        )
+        return JsonResponse({'success': False, 'message': 'You have already submitted feedback'}, status=409)
 
-    EventFeedback.objects.create(
-        event=event, student_id=student_id,
-        star_rating=star_rating, comment=comment,
-    )
+    EventFeedback.objects.create(event=event, student_id=student_id,
+                                 star_rating=star_rating, comment=comment)
     return JsonResponse({'success': True, 'message': 'Feedback submitted. Thank you!'})
-
-
-@csrf_exempt
-@require_http_methods(['GET','OPTIONS'])
-def get_event_feedback(request, event_id):
-    student_id = request.GET.get('student_id', '').strip()
-    if not student_id:
-        return JsonResponse({'exists': False})
-        
-    try:
-        fb = EventFeedback.objects.get(event_id=event_id, student_id=student_id)
-        return JsonResponse({
-            'exists': True,
-            'star_rating': fb.star_rating,
-            'comment': fb.comment,
-        })
-    except EventFeedback.DoesNotExist:
-        return JsonResponse({'exists': False})
 
 
 @csrf_exempt  
