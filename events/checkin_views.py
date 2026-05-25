@@ -151,7 +151,7 @@ def register_for_event(request):
         }, status=409)
 
     # ── Capacity check ───────────────────────────────────────────────────────
-    """
+    
     if event.total_capacity and event.total_capacity > 0:
         current_count = Registration.objects.filter(event=event).count()
         if current_count >= event.total_capacity:
@@ -159,7 +159,7 @@ def register_for_event(request):
                 {'success': False, 'message': 'Event is at full capacity'},
                 status=400,
             )
-    """
+    
     # ── Create registration ──────────────────────────────────────────────────
     token = _generate_token(student_id, email, event_id)
     reg   = Registration.objects.create(
