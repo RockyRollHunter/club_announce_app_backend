@@ -29,7 +29,8 @@ DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 ALLOWED_HOSTS = [
     '127.0.0.1',
     'localhost',
-    '.onrender.com',          # tất cả subdomain của Render
+    '.onrender.com',
+    'club-announcement-app-backend.onrender.com',          # tất cả subdomain của Render
 ]
 
 """
@@ -134,7 +135,7 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
+"""
 # --- 6. CORS --- cho phép Flutter frontend gọi API ---
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
@@ -142,9 +143,9 @@ CORS_ALLOWED_ORIGINS = [
     # Sau khi deploy GitHub Pages, thêm URL vào đây:
     # "https://yourusername.github.io",
 ]
-
+"""
 # Tạm thời cho phép tất cả trong lúc test (xoá sau khi xong)
-# CORS_ALLOW_ALL_ORIGINS = True
+ CORS_ALLOW_ALL_ORIGINS = True
  
 # --- 8. DATABASE --- SQLite cho prototype (giữ nguyên) ---
 # Database
