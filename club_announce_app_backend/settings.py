@@ -145,7 +145,7 @@ CORS_ALLOWED_ORIGINS = [
 ]
 """
 # Tạm thời cho phép tất cả trong lúc test (xoá sau khi xong)
- CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = True
  
 # --- 8. DATABASE --- SQLite cho prototype (giữ nguyên) ---
 # Database
