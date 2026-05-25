@@ -1,7 +1,5 @@
 # Django chuẩn .gitignore
 
-
-
 # 1. Giấu các file cache và file biên dịch của Python
 
 __pycache__/
