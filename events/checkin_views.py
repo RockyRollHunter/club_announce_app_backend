@@ -235,7 +235,7 @@ def check_in(request):
 
 # ─── VIEW 3 — EVENT STATS (live counter) ──────────────────────────────────────
 
-@require_http_methods(['GET'])
+@require_http_methods(['GET', 'OPTIONS'])
 def event_stats(request, event_id: int):
     """
     GET /api/events/<event_id>/stats/
@@ -266,20 +266,18 @@ def event_stats(request, event_id: int):
 
 @csrf_exempt
 @require_http_methods(['POST', 'OPTIONS'])
-def submit_event_feedback(request, event_id=None):
+def submit_event_feedback(request, event_id): # Ép nhận event_id từ URL
     if request.method == 'OPTIONS':
         return JsonResponse({}, status=200)
 
     data        = _json_body(request)
-    event_id    = data.get('event_id')
     student_id  = str(data.get('student_id', '')).strip()
     star_rating = data.get('star_rating')
     comment     = str(data.get('comment', '')).strip()
 
-    if not event_id or not student_id or not star_rating:
+    if not student_id or star_rating is None:
         return JsonResponse(
-            {'success': False,
-             'message': 'event_id, student_id, and star_rating are required'},
+            {'success': False, 'message': 'student_id and star_rating are required'},
             status=400,
         )
 
@@ -292,12 +290,11 @@ def submit_event_feedback(request, event_id=None):
     try:
         event = Event.objects.get(pk=event_id)
     except Event.DoesNotExist:
-        return JsonResponse({'success': False, 'message': 'Event not found'}, status=400)
+        return JsonResponse({'success': False, 'message': 'Event not found'}, status=404) # Sửa thành 404
 
     if EventFeedback.objects.filter(event=event, student_id=student_id).exists():
         return JsonResponse(
-            {'success': False,
-             'message': 'You have already submitted feedback for this event'},
+            {'success': False, 'message': 'You have already submitted feedback for this event'},
             status=409,
         )
 
@@ -305,5 +302,41 @@ def submit_event_feedback(request, event_id=None):
         event=event, student_id=student_id,
         star_rating=star_rating, comment=comment,
     )
-
     return JsonResponse({'success': True, 'message': 'Feedback submitted. Thank you!'})
+
+
+@csrf_exempt
+@require_http_methods(['GET','OPTIONS'])
+def get_event_feedback(request, event_id):
+    student_id = request.GET.get('student_id', '').strip()
+    if not student_id:
+        return JsonResponse({'exists': False})
+        
+    try:
+        fb = EventFeedback.objects.get(event_id=event_id, student_id=student_id)
+        return JsonResponse({
+            'exists': True,
+            'star_rating': fb.star_rating,
+            'comment': fb.comment,
+        })
+    except EventFeedback.DoesNotExist:
+        return JsonResponse({'exists': False})
+
+
+@csrf_exempt  
+@require_http_methods(['PATCH', 'OPTIONS']) # Thêm OPTIONS để Flutter Web không dính lỗi CORS
+def update_event_feedback_comment(request, event_id):
+    if request.method == 'OPTIONS':
+        return JsonResponse({}, status=200)
+
+    data       = _json_body(request)
+    student_id = str(data.get('student_id', '')).strip()
+    comment    = str(data.get('comment', '')).strip()
+    
+    try:
+        fb = EventFeedback.objects.get(event_id=event_id, student_id=student_id)
+        fb.comment = comment
+        fb.save()
+        return JsonResponse({'success': True, 'message': 'Nhận xét đã được cập nhật'})
+    except EventFeedback.DoesNotExist:
+        return JsonResponse({'success': False, 'message': 'Không tìm thấy feedback'}, status=404)

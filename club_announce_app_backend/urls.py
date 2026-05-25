@@ -23,6 +23,8 @@ from events.checkin_views import (
     check_in,
     event_stats,
     submit_event_feedback,
+    get_event_feedback,
+    update_event_feedback_comment,
 )
 from events.canteen_views import (
     meals_today,
@@ -36,11 +38,14 @@ router.register(r'events', EventViewSet)
 router.register(r'announcements', AnnouncementViewSet)
 
 urlpatterns = [
+    path('', include(router.urls)),
     path('admin/', admin.site.urls),
     path('api/', include(router.urls)),
     path('api/register/',                        register_for_event),
     path('api/checkin/',                         check_in),
     path('api/events/<int:event_id>/stats/',     event_stats),
+    path('api/events/<int:event_id>/feedback/', get_event_feedback),       # GET
+    path('api/events/<int:event_id>/feedback/update/', update_event_feedback_comment),  # PATCH
     path('api/events/<int:event_id>/feedback/',  submit_event_feedback),
     path('api/meals/today/',                     meals_today),
     path('api/meals/<int:meal_id>/',             meal_detail),
