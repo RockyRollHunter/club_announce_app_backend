@@ -254,7 +254,7 @@ def event_stats(request, event_id: int):
     return JsonResponse({
         'checked_in_count':  qs.filter(is_checked_in=True).count(),
         'registered_count':  qs.count(),
-        'total_capacity':    0, #event.total_capacity or 0
+        'total_capacity':    event.total_capacity
     })
 
 
