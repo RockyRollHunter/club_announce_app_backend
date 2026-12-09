@@ -1,6 +1,4 @@
-# Django chuẩn .gitignore
-
-# 1. Giấu các file cache và file biên dịch của Python
+# 1. Cache files and compiled Python file
 
 __pycache__/
 
@@ -10,15 +8,11 @@ __pycache__/
 
 *.pyd
 
+# 2. Database local, hide if want to have a different Render database
 
+# *.sqlite3
 
-# 2. Giấu database local (Lên Render sẽ dùng database khác hoặc khởi tạo lại)
-
-*.sqlite3
-
-
-
-# 3. Giấu các file môi trường ảo
+# 3. Virtual environment
 
 venv/
 
@@ -28,7 +22,7 @@ ENV/
 
 
 
-# 4. Giấu các file cấu hình bí mật cục bộ nếu có
+# 4. Local secret files
 
 .env
 
