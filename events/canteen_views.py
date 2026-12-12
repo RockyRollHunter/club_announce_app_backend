@@ -1,6 +1,7 @@
 import json
 import datetime
 
+from django.utils import timezone
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -20,11 +21,22 @@ def _json_body(request):
 
 @require_http_methods(['GET'])
 def meals_today(request):
-    today = datetime.date.today()
+    today = timezone.localdate()
     meal_type = request.GET.get('type', 'lunch')
     meals = DailyMeal.objects.prefetch_related('feedbacks').filter(
         date=today, meal_type=meal_type, is_active=True
     )
+    # Fallback: if nothing is posted for today, show the most recent menu date
+    if not meals.exists():
+        latest_meal = (
+            DailyMeal.objects.filter(meal_type=meal_type, is_active=True)
+            .order_by('-date')
+            .first()
+        )
+        if latest_meal:
+            meals = DailyMeal.objects.prefetch_related('feedbacks').filter(
+                date=latest_meal.date, meal_type=meal_type, is_active=True
+            )
     serializer = DailyMealSerializer(meals, many=True)
     return JsonResponse({'meals': serializer.data})
 
